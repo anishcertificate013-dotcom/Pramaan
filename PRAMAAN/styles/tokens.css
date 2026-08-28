@@ -1,0 +1,88 @@
+/* ============================================================
+   PRAMAAN — design tokens
+   Color palette: charcoal · gray · light gray · pink · coral
+   ============================================================ */
+
+:root {
+  /* --- surfaces --- */
+  --bg: #2C2B30;
+  --bg-raised: #353439;
+  --card: #4F4F51;
+  --card-hover: #585859;
+
+  /* --- borders & shadows --- */
+  --border: #5A5A5E;
+  --border-light: #6A6A6E;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 20px rgba(245,143,124,0.15);
+
+  /* --- accent: coral (primary CTA) --- */
+  --accent: #F58F7C;
+  --accent-hover: #f7a090;
+  --accent-glow: rgba(245,143,124,0.25);
+  --accent-ghost: rgba(245,143,124,0.08);
+
+  /* --- accent soft: pink --- */
+  --pink: #F2C4CE;
+  --pink-ghost: rgba(242,196,206,0.1);
+
+  /* --- compliance states --- */
+  --pass: #6BCB77;
+  --pass-bg: rgba(107,203,119,0.12);
+  --fail: #FF6B6B;
+  --fail-bg: rgba(255,107,107,0.12);
+  --warn: #F58F7C;
+  --warn-bg: rgba(245,143,124,0.12);
+  --info: #7C8CF5;
+  --info-bg: rgba(124,140,245,0.12);
+
+  /* --- text --- */
+  --text: #E8E8EA;
+  --text-secondary: #B0B0B4;
+  --text-muted: #9A9A9E;
+  --text-inverse: #2C2B30;
+
+  /* --- type --- */
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  /* --- scale --- */
+  --text-xs: 0.7rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+
+  /* --- spacing --- */
+  --pad: 16px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+
+  /* --- motion --- */
+  --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 140ms;
+  --mid: 260ms;
+  --slow: 400ms;
+}
+
+/* --- glassmorphism utility --- */
+.glass {
+  background: rgba(79,79,81,0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

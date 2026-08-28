@@ -1,0 +1,200 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(INSPECTOR)
+  department    String?
+  cases         Case[]    @relation("CaseCreator")
+  assignedCases Case[]    @relation("CaseAssignee")
+  assessments   Assessment[]
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum Role {
+  ADMIN
+  INSPECTOR
+  AUDITOR
+  VIEWER
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Case {
+  id              String      @id @default(cuid())
+  caseNumber      String      @unique
+  status          CaseStatus  @default(PENDING)
+  priority        Priority    @default(MEDIUM)
+  
+  // Product details
+  productName     String
+  manufacturer    String
+  gtin            String?
+  batchNumber     String?
+  
+  // Violations
+  violations      Violation[]
+  
+  // Evidence
+  images          Evidence[]
+  assessment      Assessment?
+  
+  // Legal
+  legalNotice     String?
+  hearingDate     DateTime?
+  penalty         Float?
+  resolution      String?
+  
+  // Audit
+  createdBy       User        @relation("CaseCreator", fields: [createdBy], references: [id])
+  createdBy       String
+  assignedTo      User?       @relation("CaseAssignee", fields: [assignedTo], references: [id])
+  assignedToId    String?
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  @@index([status])
+  @@index([caseNumber])
+}
+
+enum CaseStatus {
+  PENDING
+  UNDER_REVIEW
+  NOTICE_ISSUED
+  HEARING_SCHEDULED
+  RESOLVED
+  APPEALED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Violation {
+  id            String   @id @default(cuid())
+  case          Case     @relation(fields: [caseId], references: [id])
+  caseId        String
+  
+  ruleId        String
+  ruleCite      String
+  title         String
+  description   String
+  severity      String
+  
+  // Evidence
+  finding       String
+  remedy        String
+  evidence      Json?
+  
+  createdAt     DateTime @default(now())
+}
+
+model Evidence {
+  id            String   @id @default(cuid())
+  case          Case     @relation(fields: [caseId], references: [id])
+  caseId        String
+  
+  type          EvidenceType
+  imageUrl      String
+  originalUrl   String?
+  
+  // OCR data
+  extractedText String?
+  ocrConfidence Float?
+  
+  // Compliance data
+  complianceData Json?
+  
+  // Integrity
+  sha256Hash    String
+  timestamp     DateTime @default(now())
+  
+  @@index([caseId])
+}
+
+enum EvidenceType {
+  LABEL_PHOTO
+  PRODUCT_PHOTO
+  SCREENSHOT
+  DOCUMENT
+}
+
+model Assessment {
+  id              String   @id @default(cuid())
+  case            Case     @relation(fields: [caseId], references: [id])
+  caseId          String   @unique
+  
+  recordId        String
+  rulesetId       String
+  rulesetVersion  String
+  
+  score           Int
+  assurance       Int
+  verdict         String
+  
+  findings        Json
+  passed          Json
+  indeterminate   Json
+  
+  sha256Hash      String
+  assessedAt      DateTime @default(now())
+  assessedBy      User     @relation(fields: [assessedBy], references: [id])
+  assessedById    String
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  gtin          String?  @unique
+  name          String
+  genericName   String?
+  manufacturer  String
+  category      String?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
